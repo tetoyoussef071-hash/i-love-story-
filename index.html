@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قصتنا ❤️</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#160b18,#4b1639,#170b25);color:#fff;min-height:100vh}
+.hidden{display:none!important}.wrap{max-width:900px;margin:auto;padding:24px}.card{background:#ffffff12;border:1px solid #ffffff20;border-radius:24px;padding:24px;backdrop-filter:blur(12px);box-shadow:0 15px 50px #0006}
+h1,h2{margin-top:0}.center{text-align:center}.heart{font-size:60px;animation:pulse 1.5s infinite}@keyframes pulse{50%{transform:scale(1.12)}}
+input,textarea,button{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff25;background:#ffffff12;color:white;margin:7px 0;font-size:16px}
+textarea{min-height:110px;resize:vertical}button{cursor:pointer;background:#e83d83;border:0;font-weight:bold}.secondary{background:#ffffff18}.danger{background:#8b1d3f}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px}
+.section{margin-top:18px}.msg{white-space:pre-wrap;line-height:1.9;font-size:18px}.timer{font-size:24px;font-weight:bold;margin:12px 0}.small{opacity:.7;font-size:13px}
+audio{width:100%;margin-top:10px}
+label{display:block;margin-top:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="login" class="wrap">
+  <div class="card center" style="margin-top:12vh">
+    <div class="heart">❤️</div><h1>قصتنا</h1>
+    <p>الموقع الخاص بيكم</p>
+    <input id="pass" type="password" placeholder="اكتب الباسورد">
+    <button onclick="login()">دخول</button>
+    <p id="loginErr" class="small"></p>
+  </div>
+</div>
+
+<div id="site" class="wrap hidden">
+  <div class="card center">
+    <div class="heart">❤️</div>
+    <h1 id="title">اسمك ❤️ اسمها</h1>
+    <p id="intro">أجمل قصة بدأت من هنا</p>
+    <div id="timer" class="timer"></div>
+    <audio id="music" controls loop></audio>
+  </div>
+
+  <div class="card section">
+    <h2>💌 رسالتك</h2><div id="message" class="msg"></div>
+  </div>
+
+  <div class="card section">
+    <h2>📸 صورنا</h2><div id="gallery" class="gallery"></div>
+  </div>
+
+  <div class="card section center">
+    <p class="small">تاريخنا</p><div id="dateText"></div>
+  </div>
+</div>
+
+<div id="admin" class="wrap hidden">
+  <div class="card">
+    <h1>⚙️ لوحة التحكم</h1>
+    <p class="small">عدّل البيانات من هنا. البيانات تُحفظ على هذا الجهاز.</p>
+    <label>اسمك</label><input id="aName" placeholder="اسمك">
+    <label>اسمها</label><input id="aHer" placeholder="اسمها">
+    <label>الباسورد</label><input id="aPass" type="text" placeholder="الباسورد">
+    <label>عنوان الموقع</label><input id="aTitle" placeholder="مثلاً: قصتنا ❤️">
+    <label>رسالة الترحيب</label><input id="aIntro">
+    <label>الرسالة</label><textarea id="aMessage"></textarea>
+    <label>تاريخ ووقت البداية</label><input id="aDate" type="datetime-local">
+    <label>الأغنية (اختياري)</label><input id="aMusic" type="file" accept="audio/*">
+    <label>صوركم</label><input id="aPhotos" type="file" accept="image/*" multiple>
+    <button onclick="save()">💾 حفظ</button>
+    <button class="secondary" onclick="showSite()">👀 معاينة الموقع</button>
+    <button class="danger" onclick="logout()">خروج</button>
+    <p id="saved" class="small"></p>
+  </div>
+</div>
+
+<script>
+const KEY="loveSiteV1";
+let data=JSON.parse(localStorage.getItem(KEY)||"null")||{
+ name:"",her:"",pass:"1234",title:"قصتنا ❤️",intro:"أجمل قصة بدأت من هنا",
+ message:"اكتب رسالتك هنا ❤️",date:"",music:"",photos:[]
+};
+let musicURL=null;
+
+function saveData(){localStorage.setItem(KEY,JSON.stringify(data))}
+function login(){
+ if(document.getElementById("pass").value===data.pass){document.getElementById("login").classList.add("hidden");showSite()}
+ else document.getElementById("loginErr").textContent="الباسورد غلط ❤️";
+}
+function render(){
+ document.getElementById("title").textContent=data.title || `${data.name} ❤️ ${data.her}`;
+ document.getElementById("intro").textContent=data.intro||"";
+ document.getElementById("message").textContent=data.message||"";
+ document.getElementById("dateText").textContent=data.date?new Date(data.date).toLocaleString("ar-EG"):"لم يتم تحديد التاريخ";
+ const g=document.getElementById("gallery");g.innerHTML="";
+ data.photos.forEach(src=>{const im=document.createElement("img");im.src=src;g.appendChild(im)});
+ const audio=document.getElementById("music");
+ if(data.music){audio.src=data.music;audio.classList.remove("hidden")}else audio.classList.add("hidden");
+}
+function showSite(){document.getElementById("admin").classList.add("hidden");document.getElementById("site").classList.remove("hidden");render();startTimer()}
+function startTimer(){
+ setInterval(()=>{
+   if(!data.date){document.getElementById("timer").textContent="";return}
+   const diff=Date.now()-new Date(data.date).getTime();
+   if(diff<0){document.getElementById("timer").textContent="لسه هنبدأ ❤️";return}
+   let s=Math.floor(diff/1000),d=Math.floor(s/86400);s%=86400;
+   let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;
+   document.getElementById("timer").textContent=`مع بعض بقالنا ${d} يوم و ${h} ساعة و ${m} دقيقة و ${s} ثانية ❤️`;
+ },1000)
+}
+function fillAdmin(){
+ aName.value=data.name;aHer.value=data.her;aPass.value=data.pass;aTitle.value=data.title;
+ aIntro.value=data.intro;aMessage.value=data.message;aDate.value=data.date;
+}
+async function save(){
+ data.name=aName.value;data.her=aHer.value;data.pass=aPass.value||"1234";data.title=aTitle.value;
+ data.intro=aIntro.value;data.message=aMessage.value;data.date=aDate.value;
+ const mf=aMusic.files[0]; if(mf)data.music=await fileData(mf);
+ const files=[...aPhotos.files]; if(files.length)data.photos=await Promise.all(files.map(fileData));
+ saveData();render();document.getElementById("saved").textContent="تم الحفظ ❤️";
+}
+function fileData(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+function logout(){document.getElementById("site").classList.add("hidden");document.getElementById("admin").classList.remove("hidden");fillAdmin()}
+function openAdmin(){document.getElementById("site").classList.add("hidden");document.getElementById("admin").classList.remove("hidden");fillAdmin()}
+render();
+</script>
+</body></html>
